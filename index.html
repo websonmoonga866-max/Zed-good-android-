@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909"><title>Zed Goods</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--bg:#090909;--panel:#171717;--gold:#e8ba45;--muted:#aaa;--line:#333}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f6f6;font:15px system-ui,Arial}
+header{position:sticky;top:0;background:#090909f2;border-bottom:1px solid var(--line);padding:14px;z-index:4}
+.top,main,nav{max-width:980px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:950;letter-spacing:1px}.logo span{color:var(--gold)}.sub{font-size:11px;color:var(--muted)}
+main{padding:16px 14px 95px}.hero{padding:24px;border:1px solid #70571d;border-radius:18px;background:linear-gradient(130deg,#35290d,#171717);margin:8px 0 18px}
+h1{font-size:29px;line-height:1.1;margin:0 0 8px}.hero p,.muted{color:var(--muted)}
+button{background:var(--gold);color:#17130a;border:0;border-radius:10px;padding:11px 14px;font-weight:800;cursor:pointer}.secondary{background:#252525;color:#fff;border:1px solid #444}.danger{background:#512626;color:#fff}
+input,select,textarea{display:block;width:100%;margin:6px 0 13px;padding:12px;border:1px solid #444;border-radius:10px;background:#101010;color:#fff;font:inherit}
+label{font-size:13px;color:#ddd}.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0 14px}.tab{white-space:nowrap;background:#202020;color:#eee;border:1px solid #444}.tab.active{background:var(--gold);color:#17130a}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px}
+.art{height:105px;background:linear-gradient(140deg,#382c10,#1a1a1a);border-radius:10px;display:grid;place-items:center;font-size:40px;margin-bottom:10px}
+.price{color:#ffda79;font-weight:900}.small{font-size:12px;color:var(--muted)}h2{font-size:19px;margin:20px 0 10px}.hidden{display:none!important}
+.status{display:inline-block;padding:5px 9px;border-radius:20px;background:#40351b;color:#ffe18a;font-size:11px}.approved{background:#143c2b;color:#8bf0bc}.rejected{background:#4b2222;color:#ffaaaa}
+.notice{background:#251e0d;border:1px solid #6b5420;padding:12px;border-radius:10px;color:#f4dfa7;font-size:13px;margin:10px 0}
+.item{padding:13px 0;border-bottom:1px solid #333}.row{display:flex;gap:8px}.row>*{flex:1}.empty{text-align:center;color:#aaa;padding:24px}
+footer{position:fixed;bottom:0;left:0;right:0;background:#111;border-top:1px solid #333;z-index:5}nav{display:flex;justify-content:space-around;padding:8px 3px}nav button{background:transparent;color:#aaa;padding:7px;font-size:12px}nav button.active{color:var(--gold)}
+</style></head>
+<body>
+<header><div class="top"><div><div class="logo">ZED <span>GOODS</span></div><div class="sub">Shop local. Sell smart. Grow together.</div></div><button class="secondary" onclick="page('account')">Account</button></div></header>
+<main>
+<section id="home">
+<div class="hero"><h1>Your marketplace.<br><span style="color:#ffda79">Your Zambia.</span></h1><p>Discover products, connect with sellers and promote your business.</p><button onclick="page('sell')">Sell on Zed Goods</button></div>
+<input id="search" placeholder="Search goods, shops or categories..." oninput="renderProducts()">
+<div class="tabs" id="cats"></div><h2>Explore products</h2><div class="grid" id="products"></div>
+</section>
+<section id="sell" class="hidden"><h2>List your product</h2><div class="panel">
+<label>Product name</label><input id="pn" placeholder="e.g. Samsung phone">
+<label>Price in ZMW</label><input id="pp" type="number" min="1" placeholder="e.g. 2500">
+<label>Category</label><select id="pc"><option>Phones</option><option>Fashion</option><option>Home</option><option>Vehicles</option><option>Food</option><option>Services</option><option>Other</option></select>
+<label>Shop / seller name</label><input id="ps" placeholder="Your shop name">
+<label>Contact number</label><input id="pt" placeholder="097...">
+<button onclick="addProduct()">Publish listing</button><p class="small">Prototype listings are saved only in this browser.</p></div></section>
+<section id="advert" class="hidden"><h2>Advertise your business</h2><p class="muted">Reach shoppers with a Zed Goods business advert.</p>
+<div class="grid"><div class="card"><div class="price">K100</div><b>Starter</b><p class="small">7 days</p></div><div class="card"><div class="price">K200</div><b>Growth</b><p class="small">14 days</p></div><div class="card"><div class="price">K400</div><b>Premium</b><p class="small">30 days</p></div></div>
+<div class="notice">Introductory example prices. Confirm the official payment number with Zed Goods before sending money.</div>
+<div class="panel"><label>Business name</label><input id="an" placeholder="Business name"><label>Contact person</label><input id="ap" placeholder="Your name"><label>Phone number</label><input id="aph" placeholder="Your phone"><label>What are you advertising?</label><textarea id="ad" placeholder="Describe your advert"></textarea><label>Package</label><select id="pkg"><option value="100">Starter - K100 / 7 days</option><option value="200">Growth - K200 / 14 days</option><option value="400">Premium - K400 / 30 days</option></select><button onclick="requestAdvert()">Submit advert request</button></div>
+<div id="payment" class="panel hidden"><h3>Airtel Money</h3><div class="notice">Only pay the official Zed Goods business number provided by the administrator. Never share your Airtel PIN or OTP.</div><p>Payment number: <b id="paynum">Not configured</b></p><p>Amount: <b id="payamt"></b></p><label>Transaction reference</label><input id="ref" placeholder="Airtel Money transaction reference"><button onclick="submitReference()">Submit reference</button></div>
+<h2>My advert requests</h2><div id="mine" class="panel"></div></section>
+<section id="account" class="hidden"><h2>My account</h2><div class="panel"><label>Display name</label><input id="uname" placeholder="Your name"><label>Phone number</label><input id="uphone" placeholder="Your number"><button onclick="saveProfile()">Save profile</button><p id="saved" class="small"></p></div>
+<h2>Admin area</h2><div class="panel"><p class="small">Demo-only admin access. Not secure enough for public use.</p><label>Demo PIN</label><input id="pin" type="password" placeholder="2468"><button onclick="loginAdmin()">Open admin panel</button></div>
+<div id="admin" class="hidden"><h2>Advert approvals</h2><div class="panel" id="queue"></div><h2>Airtel Money receiving number</h2><div class="panel"><label>Official business number</label><input id="airtelset" placeholder="Enter official number"><button onclick="setAirtel()">Save number</button><p class="small">Demo setting stored on this device only.</p></div></div></section>
+<section id="messages" class="hidden"><h2>Messages</h2><div class="panel"><p>Seller contact preview</p><p class="muted">Contact sellers using the number on each listing. Live in-app chat will need a shared backend.</p></div></section>
+</main>
+<footer><nav><button id="n-home" class="active" onclick="page('home')">⌂<br>Home</button><button id="n-sell" onclick="page('sell')">＋<br>Sell</button><button id="n-advert" onclick="page('advert')">▣<br>Advertise</button><button id="n-messages" onclick="page('messages')">☏<br>Messages</button><button id="n-account" onclick="page('account')">◉<br>Account</button></nav></footer>
+<script>
+const seed=[{name:"Android smartphone",price:1850,cat:"Phones",seller:"Demo Electronics",phone:"0970000000",emoji:"📱"},{name:"Men's sneakers",price:450,cat:"Fashion",seller:"Street Style",phone:"0970000001",emoji:"👟"},{name:"Living room sofa",price:6200,cat:"Home",seller:"Home Comfort",phone:"0970000002",emoji:"🛋️"},{name:"Fresh farm eggs",price:85,cat:"Food",seller:"Fresh Basket",phone:"0970000003",emoji:"🥚"}];
+let products=JSON.parse(localStorage.getItem("zg_products")||"null")||seed, adverts=JSON.parse(localStorage.getItem("zg_adverts")||"[]"), airtel=localStorage.getItem("zg_airtel")||"Not configured", activeAdvert=null, category="All";
+const categories=["All","Phones","Fashion","Home","Vehicles","Food","Services","Other"];
+function persist(){localStorage.setItem("zg_products",JSON.stringify(products));localStorage.setItem("zg_adverts",JSON.stringify(adverts))}
+function esc(x){return String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function page(id){document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));document.getElementById("n-"+id)?.classList.add("active");if(id==="advert")renderMine()}
+function renderCats(){document.getElementById("cats").innerHTML=categories.map(c=>`<button class="tab ${c===category?"active":""}" onclick="category='${c}';renderCats();renderProducts()">${c}</button>`).join("")}
+function renderProducts(){let q=(document.getElementById("search").value||"").toLowerCase(),items=products.filter(p=>(category==="All"||p.cat===category)&&(`${p.name} ${p.seller} ${p.cat}`).toLowerCase().includes(q));document.getElementById("products").innerHTML=items.length?items.map(p=>`<div class="card"><div class="art">${p.emoji||"🛍️"}</div><b>${esc(p.name)}</b><div class="price">K${Number(p.price).toLocaleString()}</div><div class="small">${esc(p.seller)} · ${esc(p.cat)}</div><button class="secondary" style="width:100%;margin-top:9px" onclick="alert('Seller contact: ${esc(p.phone||"Not supplied")}')">Contact seller</button></div>`).join(""):'<div class="empty">No products found.</div>'}
+function addProduct(){let name=pn.value.trim(),price=Number(pp.value),seller=ps.value.trim(),phone=pt.value.trim();if(!name||price<=0||!seller||!phone)return alert("Complete all fields first.");products.unshift({name,price,cat:pc.value,seller,phone,emoji:"🛍️"});persist();renderProducts();alert("Listing added on this device.");page("home")}
+function requestAdvert(){let name=an.value.trim(),person=ap.value.trim(),phone=aph.value.trim(),desc=ad.value.trim();if(!name||!person||!phone||!desc)return alert("Complete all advert details.");let amount=Number(pkg.value);activeAdvert={id:Date.now(),name,person,phone,desc,amount,status:"Pending payment",reference:""};adverts.unshift(activeAdvert);persist();payamt.textContent="K"+amount;paynum.textContent=airtel;payment.classList.remove("hidden");renderMine()}
+function submitReference(){if(!activeAdvert)return alert("Submit an advert request first.");let r=ref.value.trim();if(!r)return alert("Enter the transaction reference.");let a=adverts.find(x=>x.id===activeAdvert.id);a.reference=r;a.status="Awaiting admin verification";activeAdvert=a;persist();renderMine();renderQueue();alert("Reference submitted. Your advert is not active until payment is independently verified and approved.")}
+function renderMine(){mine.innerHTML=adverts.length?adverts.map(a=>`<div class="item"><b>${esc(a.name)}</b> · K${a.amount}<br><span class="status ${a.status==="Approved"?"approved":a.status==="Rejected"?"rejected":""}">${esc(a.status)}</span><div class="small">${esc(a.desc)} ${a.reference?"· Ref: "+esc(a.reference):""}</div></div>`).join(""):'<p class="muted">No advert requests yet.</p>'}
+function saveProfile(){localStorage.setItem("zg_profile",JSON.stringify({name:uname.value,phone:uphone.value}));saved.textContent="Saved on this device."}
+function loginAdmin(){if(pin.value!=="2468")return alert("Incorrect demo PIN.");admin.classList.remove("hidden");airtelset.value=airtel==="Not configured"?"":airtel;renderQueue()}
+function renderQueue(){queue.innerHTML=adverts.length?adverts.map(a=>`<div class="item"><b>${esc(a.name)}</b> · K${a.amount}<div class="small">${esc(a.person)} · ${esc(a.phone)}<br>${esc(a.desc)}<br>Reference: ${esc(a.reference||"Not submitted")}</div><span class="status ${a.status==="Approved"?"approved":a.status==="Rejected"?"rejected":""}">${esc(a.status)}</span><div class="row" style="margin-top:8px"><button onclick="approve(${a.id})">Verify & approve</button><button class="danger" onclick="reject(${a.id})">Reject</button></div></div>`).join(""):'<p class="muted">No advert requests.</p>'}
+function approve(id){let a=adverts.find(x=>x.id===id);if(!a.reference)return alert("No payment reference. Check funds directly before approval.");if(!confirm("Have you independently confirmed the payment arrived in your official Airtel Money account?"))return;a.status="Approved";persist();renderQueue();renderMine()}
+function reject(id){let a=adverts.find(x=>x.id===id);a.status="Rejected";persist();renderQueue();renderMine()}
+function setAirtel(){let n=airtelset.value.trim();if(!n)return alert("Enter your official business number.");airtel=n;localStorage.setItem("zg_airtel",airtel);paynum.textContent=airtel;alert("Saved in this demo.")}
+renderCats();renderProducts();renderMine();
+</script></body></html>
